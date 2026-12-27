@@ -1,0 +1,11 @@
+--- a/R1422/local/local-only-R538/候选只读副本/web/software-connection.js
++++ b/R1422/local/local-only-R538/候选只读副本/web/software-connection.js
+@@ -151,2 +151,8 @@
+  throw Object.assign(Error('证据确认受限'),{previewHold:data.error})
++ }
++ if(m==='POST'&&response.status===403&&auth&&ownerAtRequest52===auth&&sessionEpoch52===epochAtRequest52&&data&&Object.keys(data).length===1){
++  if(path==='/api/hotels/'+auth.hotelId+'/frontdesk/transition'&&body?.action==='checkin'&&reason==='query_only_route_disabled')
++   throw Error('当前入口仅支持查询，未开放入住登记。请先核对房态。');
++  if(path===卡路径()+'/evidence-preview'&&reason==='evidence_context_changed')
++   throw 拒绝错误('预览上下文未通过核对，请刷新房态并核对住单和版本。');
+  }
