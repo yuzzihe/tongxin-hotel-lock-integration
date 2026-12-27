@@ -1,0 +1,65 @@
+R1422 / Linux x86_64 / Node.js v24.24.0
+Independent clean Git checkouts A and B. LF stdout, SHA-256.
+Each row in the shared events output was identical in A and B.
+
+A  repro    557821959940f9a25227a292b63595cd82cafc0c4d0b62af578233017f1ba95d
+A  history  9bad5467109287baae052c366df1841c05943c69df31705a8009c72d2b987372
+A  events   6af78639310802b5a6ef58a6c55fcb5a5b59f63eddd1fa5cc54c85475823286e
+A  fixed    d53a86be9f8611bb613190f5edac5b6d7770577d1daf937db91b51b1a4be3da3
+B  repro    557821959940f9a25227a292b63595cd82cafc0c4d0b62af578233017f1ba95d
+B  history  9bad5467109287baae052c366df1841c05943c69df31705a8009c72d2b987372
+B  events   6af78639310802b5a6ef58a6c55fcb5a5b59f63eddd1fa5cc54c85475823286e
+B  fixed    d53a86be9f8611bb613190f5edac5b6d7770577d1daf937db91b51b1a4be3da3
+
+Selected original repro.mjs output shared by A and B
+host prepare=1 physical-card-execution-disabled external=0
+host prepare=1 prewrite-scope-contract-unverified-no-send external=0
+checkin 准备完成，当前仅可预览。 confirm=disabled host=0
+checkin 1ms denied
+room 准备完成，当前仅可预览。 confirm=disabled host=0
+room 1ms denied
+9 assertions passed
+
+verify.mjs output
+Node v24.24.0 R1422 3fdd91bee2fa18fcca4685d0f12166bdb0d8816c
+A 203/203 repro=557821959940f9a25227a292b63595cd82cafc0c4d0b62af578233017f1ba95d history=9bad5467109287baae052c366df1841c05943c69df31705a8009c72d2b987372 events=6af78639310802b5a6ef58a6c55fcb5a5b59f63eddd1fa5cc54c85475823286e
+B 203/203 repro=557821959940f9a25227a292b63595cd82cafc0c4d0b62af578233017f1ba95d history=9bad5467109287baae052c366df1841c05943c69df31705a8009c72d2b987372 events=6af78639310802b5a6ef58a6c55fcb5a5b59f63eddd1fa5cc54c85475823286e
+Identical stdout (LF). History 9/9. Page 10/10. Independent host 3/3.
+{"scene":"checkin","variant":"readonly","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":1,"preview":0,"desk":0,"session":0,"role":0,"room":0,"stay":0,"touch":0,"audit":0,"block":0,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"http":403,"reply":"query_only_route_disabled","message":"当前账号无此操作权限，未改变数据。","confirm":"unreached"}
+{"scene":"checkin","variant":"unchanged","calls":{"readiness":1,"login":1,"rooms":2,"reviews":1,"transition":1,"preview":0,"desk":0,"session":0,"role":0,"room":0,"stay":0,"touch":0,"audit":0,"block":0,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"message":"已收到业务保存回执，房态待核对，请刷新房态，勿重复提交。","confirm":"unreached"}
+{"scene":"checkin","variant":"normal","calls":{"readiness":1,"login":1,"rooms":2,"reviews":2,"transition":1,"preview":1,"desk":1,"session":2,"role":6,"room":6,"stay":4,"touch":1,"audit":1,"block":1,"select":1,"prepare":1,"mapping":1,"evidence":1,"current":4,"register":1,"review":1},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"http":200,"reply":"prepared","executionEnabled":false,"message":"准备完成，当前仅可预览。","confirm":"disabled"}
+{"scene":"checkin","variant":"plus-1ms","calls":{"readiness":1,"login":1,"rooms":2,"reviews":2,"transition":1,"preview":1,"desk":1,"session":2,"role":6,"room":6,"stay":4,"touch":1,"audit":1,"block":1,"select":1,"prepare":1,"mapping":1,"evidence":1,"current":4,"register":1,"review":1},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"http":200,"reply":"prepared","executionEnabled":false,"message":"准备未通过：有效期与当前住单不一致，请核对房态。 当前缺少有效准备回执，读写入口关闭。","confirm":"absent"}
+{"scene":"room","variant":"normal","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":6,"room":6,"stay":4,"touch":1,"audit":1,"block":1,"select":1,"prepare":1,"mapping":1,"evidence":1,"current":4,"register":1,"review":1},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"http":200,"reply":"prepared","executionEnabled":false,"message":"准备完成，当前仅可预览。","confirm":"disabled"}
+{"scene":"room","variant":"plus-1ms","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":6,"room":6,"stay":4,"touch":1,"audit":1,"block":1,"select":1,"prepare":1,"mapping":1,"evidence":1,"current":4,"register":1,"review":1},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"http":200,"reply":"prepared","executionEnabled":false,"message":"准备未通过：有效期与当前住单不一致，请核对房态。 当前缺少有效准备回执，读写入口关闭。","confirm":"absent"}
+{"scene":"room","variant":"no-port","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":0,"room":0,"stay":0,"touch":1,"audit":1,"block":0,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"deskReason":"evidence_source_not_configured","http":403,"reply":"trusted_room_policy_sources_unavailable","message":"未能核实发卡条件，请检查授权和房间资料。无需放卡。","confirm":"absent"}
+{"scene":"room","variant":"no-stay","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":2,"room":2,"stay":1,"touch":1,"audit":1,"block":0,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"deskReason":"not_checked_in","http":403,"reply":"not_checked_in","message":"该房间没有有效住单，请先核对入住和离店时间。未发卡。","confirm":"absent"}
+{"scene":"room","variant":"no-permission","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":1,"room":1,"stay":0,"touch":1,"audit":1,"block":0,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"deskReason":"op_not_permitted","http":403,"reply":"op_not_permitted","message":"当前员工没有发卡权限，请联系本店管理员。","confirm":"absent"}
+{"scene":"room","variant":"stale","calls":{"readiness":1,"login":1,"rooms":1,"reviews":1,"transition":0,"preview":1,"desk":1,"session":2,"role":3,"room":3,"stay":1,"touch":1,"audit":1,"block":1,"select":0,"prepare":0,"mapping":0,"evidence":0,"current":0,"register":0,"review":0},"forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0,"confirmHTTP":0,"privateBinding":0,"confirmEvidence":0,"resolveEvidence":0,"hostPrepare":0,"readback":0,"consume":0,"inspect":0},"deskReason":"evidence_context_changed","http":403,"reply":"evidence_context_changed","message":"准备未通过：卡务拒绝：当前账号没有此操作权限（evidence_context_changed） 当前缺少有效准备回执，读写入口关闭。","confirm":"absent"}
+{"scene":"host-only","bindingOnly":true,"allowPhysicalExecution":false,"prepares":1,"reason":"physical-card-execution-disabled","forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0}}
+{"scene":"host-only","bindingOnly":false,"allowPhysicalExecution":false,"prepares":1,"reason":"physical-card-execution-disabled","forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0}}
+{"scene":"host-only","bindingOnly":false,"allowPhysicalExecution":true,"prepares":1,"reason":"prewrite-scope-contract-unverified-no-send","forbidden":{"sqlTransaction":0,"sqlRequest":0,"device":0,"mapping":0,"vendorLogin":0,"vendor":0,"write":0,"receipt":0,"observation":0,"employee":0,"lease":0}}
+
+Before applying messages.patch, --check-messages exited 1 in both checkouts.
+AssertionError [ERR_ASSERTION]: misleading refusal messages
++ actual - expected
+
++ [
++   {
++     actual: '当前账号无此操作权限，未改变数据。',
++     expected: '仅支持查询',
++     scene: 'checkin',
++     variant: 'readonly'
++   },
++   {
++     actual: '准备未通过：卡务拒绝：当前账号没有此操作权限（evidence_context_changed） 当前缺少有效准备回执，读写入口关闭。',
++     expected: '核对住单和版本',
++     scene: 'room',
++     variant: 'stale'
++   }
++ ]
+- []
+
+After applying messages.patch to separate test copies, --check-messages exited 0 twice.
+Only the message value changed in these two records. All other fields and remaining records matched.
+{"scene": "checkin", "variant": "readonly", "http": 403, "reply": "query_only_route_disabled", "message": "当前入口仅支持查询，未开放入住登记。请先核对房态。"}
+{"scene": "room", "variant": "stale", "http": 403, "reply": "evidence_context_changed", "message": "准备未通过：预览上下文未通过核对，请刷新房态并核对住单和版本。 当前缺少有效准备回执，读写入口关闭。"}
