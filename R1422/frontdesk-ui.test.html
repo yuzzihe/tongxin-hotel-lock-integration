@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>R1422 前台双入口 · 纯离线回归</title>
+<style>
+body{max-width:62rem;margin:3rem auto;font:16px/1.7 system-ui,sans-serif;color:#123;padding:0 1.5rem}
+h1{font-size:1.45rem}pre{white-space:pre-wrap}dialog{max-width:40rem}button{font:inherit}#fixture{display:none}
+</style>
+<h1>前台双入口 · 离线回归</h1>
+<p id="testMode">使用合成数据和模拟回执。直接打开本文件即可测试，无网络或设备调用。</p>
+<pre id="testReport">准备中…</pre>
+<div id="fixture">
+ <div class="demo-banner"></div><div class="preview-pill"></div><div class="date"></div><div class="hotel-switch"></div>
+ <button class="profile"></button><div class="brand"></div><nav id="platform-nav"></nav><p id="breadcrumb"></p>
+ <div id="assist-fab"></div><div id="assist-drawer"></div><main></main>
+</div>
+<dialog id="preview-dialog"><div class="tiny-label">仅合成数据</div><h2 id="dialog-title"></h2>
+<button id="dialog-close">关闭</button><div id="dialog-body"></div>
+<button id="dialog-cancel">取消</button><button id="dialog-confirm">确认</button></dialog>
+<script>
+const linkedCases=null
+const localRequest=linkedCases&&location.hostname==='127.0.0.1'?window.fetch.bind(window):null
+if(linkedCases){
+ Date.now=()=>1800000000000
+ document.getElementById('testMode').textContent='本机回环联测，使用真实应用路由和合成数据。没有设备、厂家或实际数据库调用。'
+}
+window.当前卡务厂商='tongxin'
+window.fetch=async()=>{throw Error('No external requests')}
+window.addEventListener('error',e=>{document.getElementById('testReport').textContent='ERROR '+e.message;window.__pageCheck={error:e.message,at:e.lineno}})
+</script>
+<script src="./local/local-only-R538/候选只读副本/web/software-connection.js"></script>
+<script>
+;(async function(){
+ const report=document.getElementById('testReport'),output=[],fail=[]
+ const ensure=(ok,text)=>{if(!ok)throw Error(text)}
+ const tick=()=>new Promise(r=>setTimeout(r,0))
+ const settle=async()=>{for(let i=0;i<1200;i++){await tick();if(!busy&&!发卡?.同欣结算?.snapshot()?.pending)return}throw Error('界面未解除等待')}
+ const click=id=>{const el=$(id);ensure(el&&!el.disabled,'不可点击 '+id);el.click()}
+ const say=s=>{output.push(s);report.textContent=output.join('\n')}
+ const relay=async packet=>{
+  const result=await localRequest('./action',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify(packet),redirect:'error',credentials:'omit'})
+  ensure(result.ok,'本机测试应答失败')
+  return result.json()
+ }
+ const modes=linkedCases||['public','preview','ready','timeout','wrongRoom','oldVersion','missingList','staleStay','badDate','badStart',
+  'lostConfirm','preparationTimeout','emptyList','badEnd','readTimeout','wrongDateConfirm','wrongProof',
+  'expiredStay','unknownFlag','unknownWrite','otherRoomWrite','noClosure','staleAfterRead','authorityLost']
+ for(const entry of ['checkin','room'])for(const mode of modes){
+  const seen=[],cardRoutes=()=>seen.filter(x=>!['transition','rooms'].includes(x))
+  const op=crypto.randomUUID(),ref=crypto.randomUUID()
+  let request
+  const iso=(d)=>new Date(Date.now()+d).toISOString().slice(0,16)+':00.000Z'
+  const start=iso(-3600000),end=iso(3600000)
+  const asLocal=t=>new Date(Date.parse(t)+28800000).toISOString().slice(0,16)
+  const room={roomId:176,roomNo:'101',state:'occupied',revision:4,guestLabel:'合成',stayId:'test-stay',arrival:start,departure:end}
+  const tag=entry+'/'+mode
+  try{
+   if($('preview-dialog').open)$('preview-dialog').close()
+   auth={hotelId:53,token:'test-only'};busy=false;发卡=null;roomReviewPending.clear()
+   rows=[entry==='room'?room:{...room,state:'available',stayId:null,arrival:null,departure:null,guestLabel:null,revision:3}]
+   if(linkedCases){
+    const initial=await relay({tag,path:'/api/hotels/53/frontdesk/rooms'})
+    ensure(initial.status===200&&initial.body.items.length===1,'初始房态')
+    rows=initial.body.items
+   }
+   const disabled=mode==='public'||mode==='preview'
+   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}})
+   window.fetch=async(path,options)=>{
+    ensure(path.startsWith('/api/hotels/53/'),'意外路径')
+    const key=path.split('/').at(-1),body=options.body&&JSON.parse(options.body)
+    // Room board refresh also fetches the read-only review list, outside this operation.
+    if(key==='reviews'&&options.method==='GET')return reply({items:[]})
+    seen.push(key)
+    await tick()
+    if(linkedCases){
+     const r=await relay({tag,path,body})
+     return reply(r.body,r.status)
+    }
+    if(key==='transition'){
+     ensure(body.action==='checkin'&&body.roomId===176&&body.revision===3,'入住传参')
+     return mode==='public'?reply({error:'query_only_route_disabled'},403):reply({eventId:'fixture-event'})
+    }
+    if(key==='rooms')return reply({items:[room]})
+    if(key==='evidence-preview'){
+     request=body.requestRef
+     ensure(body.expectedStayId===room.stayId&&body.expectedRevision===4&&body.roomId===176&&!!body.requestRef,'预览绑定')
+     if(mode==='preparationTimeout')throw new DOMException('fixture','AbortError')
+     if(mode==='oldVersion')return reply({error:'invalid_evidence_fields'},403)
+     if(mode==='expiredStay')return reply({error:'not_checked_in'},403)
+     if(mode==='staleStay')return reply({error:'evidence_context_changed'},403)
+     return reply({phase:'prepared',requestRef:body.requestRef,operationId:op,previewRef:ref,roomNo:mode==='wrongRoom'?'102':'101',
+      roomId:176,localDeviceId:7,localIssuerId:29,policyKind:'new-guest-offline-issue',
+      expiresAt:mode==='badDate'?new Date(Date.parse(end)+1).toISOString():end,executionEnabled:mode==='unknownFlag'?'true':!disabled,
+      requiresConfirmation:'CONFIRM_ROOM_LOCK_AND_SINGLE_GUEST_POLICY',confirmationDeadline:new Date(Date.now()+60000).toISOString()})
+    }
+    ensure(!disabled,'不允许确认')
+    ensure(body.operationId===op,'操作不匹配')
+    if(key==='evidence-confirm'){
+     ensure(body.previewRef===ref&&body.requestRef===request,'证据关联')
+     if(mode==='authorityLost')return reply({error:'tongxin_preview_scope_hold'},403)
+     if(mode==='lostConfirm')throw new DOMException('fixture','AbortError')
+     return reply({operationId:op,previewRef:mode==='wrongProof'?crypto.randomUUID():ref,mode:'issue',vendor:'tongxin',roomId:176,roomNo:'101',roomIds:[176],
+      authorizationRooms:[{roomId:176,roomNo:'101'}],
+      expiresAt:mode==='wrongDateConfirm'?new Date(Date.parse(end)+1).toISOString():end,confirmationDeadline:new Date(Date.now()+48000).toISOString(),
+      cardEvidence:{firstIssueContextBound:false,explicitCardReadRequired:true},physicalCardWrittenVerified:false,physicalDoorOpenedVerified:false})
+    }
+    if(key==='read-guest-card'&&mode==='readTimeout')throw new DOMException('fixture','AbortError')
+    if(key==='read-guest-card')return reply({state:'guest-card-read-current',validUntil:Date.now()+45000,cardNumberOmitted:true,automaticRetry:false})
+    if(key==='confirm'){
+     if(mode==='timeout')throw new DOMException('fixture','AbortError')
+     if(mode==='unknownWrite')return reply({state:'failed',error:'preview_not_found'},403)
+     const missing=mode==='missingList'||mode==='emptyList'||mode==='otherRoomWrite'
+     return reply({operationId:op,roomId:176,roomIds:mode==='otherRoomWrite'?[177]:[176],vendor:'tongxin',state:missing?'failed':'needs_review',
+      reason:missing?'issue-prewrite-scope-unverified-not-sent':'issue-business-accepted',scopeObservation:mode==='emptyList'?'explicit-empty-list-observed-completeness-unverified':missing?'authorization-list-missing':undefined,
+      businessAccepted:!missing,requestNotSent:missing,cardMayBeModified:!missing,retryAllowed:false,
+      physicalCardWrittenVerified:false,physicalDoorOpenedVerified:false},missing?403:200)
+    }
+    if(key==='readback-issued-authorization')return reply({operationId:op,roomId:176,roomNo:'101',vendor:'tongxin',
+     state:'authorization-readback-verified',readbackPersisted:true,authorizationReadbackVerified:true,cardNumberOmitted:true,automaticRetry:false,
+     writeAuthorized:false,releaseAuthorized:false,physicalDoorOpenedVerified:false,beginTime:Date.parse(start)/1000+(mode==='badStart'?1:0),
+     endTime:Date.parse(end)/1000+(mode==='badEnd'?1:0),operationCloseEligible:mode!=='noClosure'})
+    throw Error('未预期的请求 '+key)
+   }
+   renderRooms()
+   document.querySelector(entry==='room'?'[data-db-issue]':'[data-db-checkin]').click()
+   if(entry==='checkin'){
+    $('db-guest').value='合成';$('db-arrival').value=asLocal(start);$('db-departure').value=asLocal(end)
+    click('dialog-confirm');await settle()
+    if(mode==='public'){
+     ensure(seen.join()==='transition'&&!$('db-issue-prepare'),'只读入住应止于保存')
+     ensure($('dialog-body').textContent.includes('仅支持查询'),'未区分明确只读拒绝和结果未知')
+     say('OK '+tag+'  '+seen.join(' › '));continue
+    }
+    ensure(seen.join()==='transition,rooms','入住后必须重新读取房态')
+   }
+   const panel=()=>$('db-issue-card-body')?.textContent||''
+   const button=$('db-issue-prepare')
+   ensure(button&&!button.disabled,'准备入口缺失 '+$('dialog-body').textContent.slice(0,55))
+   button.click();button.click();await settle()
+   ensure(cardRoutes().join()==='evidence-preview','重复准备')
+   if(disabled||['wrongRoom','oldVersion','badDate','staleStay','preparationTimeout','expiredStay','unknownFlag'].includes(mode)){
+    ensure(!$('db-evidence-confirm')&&!$('db-issue-confirm'),'意外开放确认')
+    if(disabled)ensure(panel().includes('仅可预览'),'未显示仅预览')
+    if(mode==='badDate')ensure(panel().includes('有效期与当前住单不一致'),'未校验到毫秒')
+    if(mode==='wrongRoom')ensure(!发卡.房锁证据,'错误房号被接受')
+    if(mode==='oldVersion')ensure(panel().includes('版本'),'字段不配套未明确提示')
+    if(mode==='expiredStay')ensure(panel().includes('有效住单'),'过期住单未停止')
+    if(mode==='unknownFlag')ensure(!发卡.房锁证据,'接受了未确认状态')
+    if(mode==='staleStay')ensure(panel().includes('住单')&&panel().includes('刷新'),'住单变化未拦截')
+    if(mode==='preparationTimeout')ensure(panel().includes('超时')&&!发卡.房锁证据,'准备超时未提示')
+   }else{
+    for(const [consent,action,key] of [
+     ['db-evidence-consent','db-evidence-confirm','evidence-confirm'],
+     ['db-issue-read-consent','db-issue-explicit-read','read-guest-card'],
+     ['db-issue-consent','db-issue-confirm','confirm'],
+     ['tx-readback-consent','tx-readback','readback-issued-authorization']
+    ]){
+     const el=$(action)
+     ensure(el&&el.disabled,'缺少独立确认 '+action+' '+panel().slice(-95))
+     click(consent);ensure(!el.disabled,'勾选后仍禁用 '+action)
+     el.click();el.click();await settle()
+     ensure(seen.at(-1)===key&&seen.filter(x=>x===key).length===1,'调用顺序或次数不对 '+key)
+     if(mode==='lostConfirm'&&key==='evidence-confirm'){
+      ensure(!$('db-issue-confirm')&&panel().includes('不自动重试'),'确认丢失后应停止')
+      break
+     }
+     if(key==='evidence-confirm'&&['wrongDateConfirm','wrongProof','authorityLost'].includes(mode)){
+      ensure(!$('db-issue-explicit-read')&&!$('db-issue-confirm'),'确认与原预览不一致仍可读写')
+      break
+     }
+     if(key==='read-guest-card'&&mode==='readTimeout'){
+      ensure(!$('db-issue-confirm')&&!$('db-issue-explicit-read')&&panel().includes('不自动重新读卡'),'读卡超时仍能写')
+      break
+     }
+     if(key==='read-guest-card'&&mode==='staleAfterRead'){
+      rows=[{...room,revision:room.revision+1}]
+      click('db-issue-consent');click('db-issue-confirm');await settle()
+      ensure(!seen.includes('confirm'),'变更住单后仍可写')
+      break
+     }
+     if(key==='confirm'){
+      ensure(!$('db-issue-confirm')&&!panel().includes('已确认成功'),'写入后不应重新提交或误报')
+      if(mode==='timeout'){ensure(panel().includes('不要重复提交'),'超时提示');break}
+      if(mode==='unknownWrite'||mode==='otherRoomWrite'){
+       ensure(panel().includes('未核实')&&!panel().includes('本次请求未发送')&&!$('tx-cancel'),'归属或状态不明误当成明确未发')
+       break
+      }
+      if(mode==='missingList'||mode==='emptyList'){
+       ensure(panel().includes('不能据此认定白卡')&&!!$('tx-cancel'),'授权缺失提示')
+       break
+      }
+      ensure(panel().includes('未核实'),'仅受理不得算作成功')
+     }
+     if(key==='readback-issued-authorization'){
+      ensure(!!$('tx-close')===(mode==='ready'),'读回起止时间不匹配仍可结束')
+      if(mode==='ready')ensure(panel().includes('有效期')&&panel().includes('已读回'),'缺少核对结果')
+     }
+    }
+   }
+   say('OK '+tag+'  '+seen.join(' › '))
+  }catch(err){fail.push(tag);say('FAIL '+tag+'  '+err.message+'  '+seen.join(' › '))}
+  finally{if(linkedCases)await relay({tag,end:true,failed:fail.includes(tag)})}
+ }
+ if($('preview-dialog').open)$('preview-dialog').close()
+ const first=output.filter(x=>x.startsWith('FAIL'))
+ window.__pageCheck={result:fail.length?'FAILED':'PASS',total:output.length,failed:fail.length,first:first.slice(0,4),output}
+ report.textContent=(fail.length?'未通过 '+fail.length+' / '+output.length:'全部通过 '+output.length+' 组')+'\n\n'+output.join('\n')
+})().catch(err=>{document.getElementById('testReport').textContent=err.message;window.__pageCheck={error:err.message}})
+</script></html>
